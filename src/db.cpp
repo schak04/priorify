@@ -1,4 +1,5 @@
 #include "../headers/db.h"
+#include <algorithm>
 #include <iostream>
 #include <filesystem>
 
@@ -175,31 +176,59 @@ bool swapTaskPositionsInDB(const Task& a, const Task& b) {
         return false;
     }
 
-    const char* sql = "UPDATE tasks SET position = ? WHERE id = ?;";
-    sqlite3_stmt* stmt;
-    if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK) {
+    std::vector<int> taskIds;
+    const char* selectSQL = "SELECT id FROM tasks WHERE priority = ? ORDER BY position ASC, id ASC;";
+    sqlite3_stmt* selectStmt;
+    if (sqlite3_prepare_v2(db, selectSQL, -1, &selectStmt, nullptr) != SQLITE_OK) {
+        std::cerr << "Failed to prepare position lookup: " << sqlite3_errmsg(db) << std::endl;
+        sqlite3_exec(db, "ROLLBACK;", nullptr, nullptr, nullptr);
+        return false;
+    }
+    sqlite3_bind_int(selectStmt, 1, a.priority);
+    int rc;
+    while ((rc = sqlite3_step(selectStmt)) == SQLITE_ROW) {
+        taskIds.push_back(sqlite3_column_int(selectStmt, 0));
+    }
+    sqlite3_finalize(selectStmt);
+    if (rc != SQLITE_DONE) {
+        std::cerr << "Failed to read task positions: " << sqlite3_errmsg(db) << std::endl;
+        sqlite3_exec(db, "ROLLBACK;", nullptr, nullptr, nullptr);
+        return false;
+    }
+
+    auto aPosition = std::find(taskIds.begin(), taskIds.end(), a.id);
+    auto bPosition = std::find(taskIds.begin(), taskIds.end(), b.id);
+    if (a.priority != b.priority || aPosition == taskIds.end() || bPosition == taskIds.end()) {
+        sqlite3_exec(db, "ROLLBACK;", nullptr, nullptr, nullptr);
+        return false;
+    }
+    std::iter_swap(aPosition, bPosition);
+
+    const char* updateSQL = "UPDATE tasks SET position = ? WHERE id = ?;";
+    sqlite3_stmt* updateStmt;
+    if (sqlite3_prepare_v2(db, updateSQL, -1, &updateStmt, nullptr) != SQLITE_OK) {
         std::cerr << "Failed to prepare position update: " << sqlite3_errmsg(db) << std::endl;
         sqlite3_exec(db, "ROLLBACK;", nullptr, nullptr, nullptr);
         return false;
     }
 
     bool success = true;
-    sqlite3_bind_int(stmt, 1, b.position);
-    sqlite3_bind_int(stmt, 2, a.id);
-    if (sqlite3_step(stmt) != SQLITE_DONE) {
-        std::cerr << "Failed to swap positions: " << sqlite3_errmsg(db) << std::endl;
-        success = false;
+    for (int i = 0; i < taskIds.size(); i++) {
+        sqlite3_bind_int(updateStmt, 1, i);
+        sqlite3_bind_int(updateStmt, 2, taskIds[i]);
+        if (sqlite3_step(updateStmt) != SQLITE_DONE) {
+            std::cerr << "Failed to update task position: " << sqlite3_errmsg(db) << std::endl;
+            success = false;
+            break;
+        }
+        sqlite3_reset(updateStmt);
     }
-    sqlite3_reset(stmt);
-    sqlite3_bind_int(stmt, 1, a.position);
-    sqlite3_bind_int(stmt, 2, b.id);
-    if (sqlite3_step(stmt) != SQLITE_DONE) {
-        std::cerr << "Failed to swap positions: " << sqlite3_errmsg(db) << std::endl;
-        success = false;
-    }
-    sqlite3_finalize(stmt);
+    sqlite3_finalize(updateStmt);
 
-    sqlite3_exec(db, success ? "COMMIT;" : "ROLLBACK;", nullptr, nullptr, &errMsg);
+    if (sqlite3_exec(db, success ? "COMMIT;" : "ROLLBACK;", nullptr, nullptr, &errMsg) != SQLITE_OK) {
+        std::cerr << "Failed to finish position update: " << errMsg << std::endl;
+        success = false;
+    }
     if (errMsg) sqlite3_free(errMsg);
     return success;
 }
