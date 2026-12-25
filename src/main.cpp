@@ -1,5 +1,5 @@
-#include "../headers/db.h"
-#include "../headers/tui.h"
+#include "db.h"
+#include "tui.h"
 #include <iostream>
 
 int main() {

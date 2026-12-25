@@ -6,7 +6,7 @@
 #include <string>
 
 extern "C" {
-    #include "../lib/sqlite3.h"
+    #include "sqlite3.h"
 }
 
 extern sqlite3* db;

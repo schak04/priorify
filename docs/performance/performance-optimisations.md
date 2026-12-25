@@ -17,7 +17,7 @@ All measurements were taken on Linux x86_64 using GCC 16.1.1 (-O3) with hardware
 ## 2. Optimisation 1: In-Memory Task List Caching
 
 - Commit: `409736ea9aec86dca7452895e0e31cbbf52246bd`
-- Affected Components: `src/tui.cpp`, `src/task_manager.cpp`, `src/db.cpp`
+- Affected Components: `src/tui/`, `src/tasks/task_manager.cpp`, `src/db/db.cpp`
 
 ### Original Performance Problem
 
@@ -74,7 +74,7 @@ By caching tasks, I eliminated over 100 dynamic heap allocations and 13 KB of me
 ## 3. Optimisation 2: UI Key Hint Parameter Passing
 
 - Commit: `072e0e4258a920b59f32370d6d362bd40fa0e5ba`
-- Affected Components: `src/tui.cpp`
+- Affected Components: `src/tui/`
 
 ### Original Performance Problem
 
@@ -136,7 +136,7 @@ In pure string passing, pass-by-const-reference achieved a 3.26x speedup and eli
 ## 4. Optimisation 3: Eliminating Heap Allocations in Calendar Picker & Task Passing
 
 - Commit: `21dbc2474ea427e65ac3dc7aec12b83799396ce0`
-- Affected Components: `src/tui.cpp`, `src/task_manager.cpp`, `src/task_manager.h`
+- Affected Components: `src/tui/`, `src/tasks/task_manager.cpp`, `include/task_manager.h`
 
 ### Original Performance Problem
 

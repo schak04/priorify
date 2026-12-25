@@ -1,4 +1,4 @@
-#include "../headers/db.h"
+#include "db.h"
 #include <algorithm>
 #include <iostream>
 #include <filesystem>
