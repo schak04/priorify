@@ -7,12 +7,15 @@
 #include <ftxui/dom/elements.hpp>
 #include "task.h"
 
-extern const ftxui::Color COL_CYAN;
-extern const ftxui::Color COL_YELLOW;
-extern const ftxui::Color COL_RED;
-extern const ftxui::Color COL_GREEN;
-extern const ftxui::Color COL_GRAY;
-extern const ftxui::Color COL_BLACK;
+extern ftxui::Color COL_CYAN;
+extern ftxui::Color COL_YELLOW;
+extern ftxui::Color COL_RED;
+extern ftxui::Color COL_GREEN;
+extern ftxui::Color COL_GRAY;
+extern ftxui::Color COL_BLACK;
+extern ftxui::Color COL_WHITE;
+extern ftxui::Color COL_BACKGROUND;
+extern bool lowContrastTheme;
 
 extern ftxui::ScreenInteractive priorify;
 
@@ -23,7 +26,8 @@ enum class ScreenState {
     CONFIRM_CLEAR_ALL,
     EDIT_TASK,
     CALENDAR_PICKER,
-    ABOUT
+    ABOUT,
+    SETTINGS
 };
 
 extern ScreenState currentState;
@@ -65,3 +69,4 @@ int getDaysInMonth(int year, unsigned month);
 int getStartingWeekday(int year, unsigned month);
 ftxui::Element makeTUI();
 bool handleEvent(ftxui::Event event);
+void toggleTheme();

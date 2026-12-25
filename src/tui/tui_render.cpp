@@ -56,6 +56,7 @@ ftxui::Element drawDashboard() {
             keyHint("J/K", "Move within priority"),
             keyHint("q/Esc", "Quit"),
             ftxui::filler(),
+            keyHint(",", "Settings"),
             keyHint("?", "About"),
             ftxui::text("v2.0.0 ") | ftxui::color(COL_CYAN) | ftxui::bold
         })
@@ -249,22 +250,45 @@ ftxui::Element drawAboutScreen() {
     }) | ftxui::borderRounded;
 }
 
+ftxui::Element drawSettingsScreen() {
+    return ftxui::vbox({
+        ftxui::text("SETTINGS") | ftxui::bold | ftxui::center,
+        ftxui::separator(),
+        ftxui::filler(),
+        ftxui::hbox({
+            ftxui::text("Theme: ") | ftxui::bold,
+            ftxui::text(lowContrastTheme ? "Low contrast" : "High contrast") | ftxui::color(COL_CYAN)
+        }) | ftxui::center,
+        ftxui::filler(),
+        ftxui::separator(),
+        ftxui::hbox({
+            keyHint("t/Enter/Left/Right", "Toggle Theme"),
+            keyHint("Esc/,", "Return to Dashboard")
+        }) | ftxui::center
+    }) | ftxui::borderRounded;
+}
+
 ftxui::Element makeTUI() {
+    ftxui::Element screen;
     if (currentState == ScreenState::DASHBOARD) {
-        return drawDashboard();
+        screen = drawDashboard();
     } else if (currentState == ScreenState::ADD_TASK) {
-        return drawTaskDetailsForm("ADD NEW TASK");
+        screen = drawTaskDetailsForm("ADD NEW TASK");
     } else if (currentState == ScreenState::EDIT_TASK) {
-        return drawTaskDetailsForm("EDIT TASK");
+        screen = drawTaskDetailsForm("EDIT TASK");
     } else if (currentState == ScreenState::CONFIRM_DELETE) {
-        return drawConfirmDelete();
+        screen = drawConfirmDelete();
     } else if (currentState == ScreenState::CONFIRM_CLEAR_ALL) {
-        return drawConfirmClearAll();
+        screen = drawConfirmClearAll();
     } else if (currentState == ScreenState::CALENDAR_PICKER) {
-        return drawCalendarPicker();
+        screen = drawCalendarPicker();
     } else if (currentState == ScreenState::ABOUT) {
-        return drawAboutScreen();
+        screen = drawAboutScreen();
+    } else if (currentState == ScreenState::SETTINGS) {
+        screen = drawSettingsScreen();
+    } else {
+        screen = ftxui::text("How'd you even get here?") | ftxui::center;
     }
-    return ftxui::text("How'd you even get here?") | ftxui::center;
+    return screen | ftxui::color(COL_WHITE) | ftxui::bgcolor(COL_BACKGROUND);
 }
 

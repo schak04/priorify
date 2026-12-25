@@ -15,12 +15,28 @@
 still render the original colours of the app)
 */
 
-extern const ftxui::Color COL_CYAN    = ftxui::Color::RGB(86, 210, 227);
-extern const ftxui::Color COL_YELLOW  = ftxui::Color::RGB(250, 189, 47);
-extern const ftxui::Color COL_RED     = ftxui::Color::RGB(234, 74, 74);
-extern const ftxui::Color COL_GREEN   = ftxui::Color::RGB(100, 200, 100);
-extern const ftxui::Color COL_GRAY    = ftxui::Color::RGB(100, 100, 100);
-extern const ftxui::Color COL_BLACK   = ftxui::Color::RGB(30, 30, 30);
+ftxui::Color COL_CYAN    = ftxui::Color::RGB(86, 210, 227);
+ftxui::Color COL_YELLOW  = ftxui::Color::RGB(250, 189, 47);
+ftxui::Color COL_RED     = ftxui::Color::RGB(234, 74, 74);
+ftxui::Color COL_GREEN   = ftxui::Color::RGB(100, 200, 100);
+ftxui::Color COL_GRAY    = ftxui::Color::RGB(100, 100, 100);
+ftxui::Color COL_BLACK   = ftxui::Color::RGB(30, 30, 30);
+ftxui::Color COL_WHITE   = ftxui::Color::RGB(255, 255, 255);
+ftxui::Color COL_BACKGROUND = ftxui::Color::RGB(0, 0, 0);
+bool lowContrastTheme = false;
+
+void toggleTheme() {
+    lowContrastTheme = !lowContrastTheme;
+    if (lowContrastTheme) {
+        COL_BLACK = ftxui::Color::RGB(43, 42, 39);
+        COL_WHITE = ftxui::Color::RGB(198, 193, 181);
+        COL_BACKGROUND = ftxui::Color::RGB(38, 38, 36);
+    } else {
+        COL_BLACK = ftxui::Color::RGB(30, 30, 30);
+        COL_WHITE = ftxui::Color::RGB(255, 255, 255);
+        COL_BACKGROUND = ftxui::Color::RGB(0, 0, 0);
+    }
+}
 
 /*
 ---------- Global State ----------

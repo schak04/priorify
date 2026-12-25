@@ -92,6 +92,21 @@ bool handleEvent(ftxui::Event event) {
             currentState = ScreenState::ABOUT;
             return true;
         }
+        if (event == ftxui::Event::Character(',')) {
+            currentState = ScreenState::SETTINGS;
+            return true;
+        }
+    }
+    else if (currentState == ScreenState::SETTINGS) {
+        if (event == ftxui::Event::Escape || event == ftxui::Event::Character(',')) {
+            currentState = ScreenState::DASHBOARD;
+            return true;
+        }
+        if (event == ftxui::Event::Character('t') || event == ftxui::Event::ArrowLeft ||
+            event == ftxui::Event::ArrowRight || event == ftxui::Event::Return) {
+            toggleTheme();
+            return true;
+        }
     }
     else if (currentState == ScreenState::ABOUT) {
         if (event == ftxui::Event::Escape || event == ftxui::Event::Character('q') || event == ftxui::Event::Character('?')) {
