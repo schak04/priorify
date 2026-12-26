@@ -9,22 +9,22 @@
 Priorify is a priority-based task manager built in C++, focused on performance, simplicity, and productivity.  
 What started as a basic console app has evolved into a modern, keyboard-driven **Terminal User Interface (TUI)** tailored for terminal-heavy workflows.
 
-![about](./images/7.png)
-
-<details>
-<summary><b>View more screenshots (v2.0.0)</b></summary>
-
-![img1](./images/1.png)
-![img4](./images/4.png)
-![img3](./images/3.png)
-![img2](./images/2.png)
-![img5](./images/5.png)
-![img6](./images/6.png)
+<!-- ![about](./images/7.png) -->
+<!---->
+<!-- <details> -->
+<!-- <summary><b>View more screenshots (v2.0.0)</b></summary> -->
+<!---->
+<!-- ![img1](./images/1.png) -->
+<!-- ![img4](./images/4.png) -->
+<!-- ![img3](./images/3.png) -->
+<!-- ![img2](./images/2.png) -->
+<!-- ![img5](./images/5.png) -->
+<!-- ![img6](./images/6.png) -->
 
 </details>
 
 > [!IMPORTANT]  
-> **Project Status: v2.0.0 Released; Active Development and Maintenance Phase (v2.1.0 in progress)**  
+> **Project Status: v2.0.0 Released; v2.1.0 in development**  
 > Priorify is a personal learning, recreational, and portfolio project developed independently by [me](#author).  
 > The application is fully functional and actively used, and will continue to receive new features, improvements, and bug fixes over time.  
 > Feedback and discussions are always welcome, but the repository is not intended for external contributions.
@@ -44,7 +44,7 @@ Through this project, I intend to improve the way I track my tasks, solving a pe
 
 ---
 
-## Features (v2.0.0)
+## Features
 
 - Modern TUI
 - **Vim-like Navigation:** `h`/`j`/`k`/`l`
@@ -55,13 +55,13 @@ Through this project, I intend to improve the way I track my tasks, solving a pe
 - **Persistent Storage:** SQLite database safely stores all task data.
 - **Performance Optimised:** In-memory caching minimises database polling.
 - **About Screen:** Press `?` on the dashboard to see what the app is about.
+- **Task Repositioning:** Move tasks within the same priority using `J` and `K`.
+- **Settings Screen:** Press `,` on the dashboard to toggle task descriptions, completed tasks, and the theme.
+- **Completed Tasks Screen:** Press `v` on the dashboard to view completed tasks and mark them incomplete, even when completed tasks are hidden from the dashboard.
+- **Low Contrast Theme:** Switch between the original theme and a softer charcoal and ivory-gray theme. The existing accent colours remain unchanged.
 
 > [!NOTE]  
-> v2.1.0 in progress.
->
-> Features Implemented (to be shipped together under v2.1.0):
->
-> - Task repositioning within tasks of the same priority
+> The v2.1.0 features are implemented and planned to ship together in the next release. Settings are stored in the SQLite database and persist across application launches.
 
 ---
 
@@ -161,6 +161,15 @@ chmod +x scripts/uninstall.sh
 - `c`: Toggle completion status
 - `j`/`k` or `Up`/`Down`: Navigate lists and form fields
 - `h`/`l` or `Left`/`Right`: Cycle through radio options or should I say... pills (Status/Priority)
+- `J`/`K`: Move the selected task within its priority group
+- `,`: Open Settings from the dashboard
+- `d` in Settings: Toggle task descriptions on the dashboard
+- `c` in Settings: Toggle completed tasks on the dashboard
+- `t`, `Enter`, or `Left`/`Right` in Settings: Toggle between high and low contrast themes
+- `v`: Open the completed tasks screen from the dashboard
+- `c` in the completed tasks screen: Mark the selected task incomplete
+- `j`/`k` or `Up`/`Down` in the completed tasks screen: Select a completed task
+- `v`/`Esc` in the completed tasks screen: Return to the dashboard
 - `Enter`: Save / Confirm
 - `q`/`Esc`: Quit the app when in the dashboard
 - `?`: Open the About screen
@@ -170,23 +179,6 @@ chmod +x scripts/uninstall.sh
 > [!NOTE]  
 > The app is not available for Windows yet.  
 > However, Windows users can use [WSL (Windows Subsystem for Linux)](https://learn.microsoft.com/en-us/windows/wsl) to run the app.
-
----
-
-## System Design
-
-### High-Level Design
-
-- **System Architecture:**  
-  ![System Architecture](docs/diagrams/architecture.png)
-
-- **UML Use Case Diagram:**  
-  ![UML Use Case Diagram](docs/diagrams/use-case.png)
-
-### Low-Level Design
-
-- **Sequence Diagram:**  
-  ![Sequence Diagram](docs/diagrams/sequence-diagram.png)
 
 ---
 
