@@ -9,19 +9,7 @@
 Priorify is a priority-based task manager built in C++, focused on performance, simplicity, and productivity.  
 What started as a basic console app has evolved into a modern, keyboard-driven **Terminal User Interface (TUI)** tailored for terminal-heavy workflows.
 
-<!-- ![about](./images/7.png) -->
-<!---->
-<!-- <details> -->
-<!-- <summary><b>View more screenshots (v2.0.0)</b></summary> -->
-<!---->
-<!-- ![img1](./images/1.png) -->
-<!-- ![img4](./images/4.png) -->
-<!-- ![img3](./images/3.png) -->
-<!-- ![img2](./images/2.png) -->
-<!-- ![img5](./images/5.png) -->
-<!-- ![img6](./images/6.png) -->
-
-</details>
+![about](./images/about.png)
 
 > [!IMPORTANT]  
 > **Project Status: v2.0.0 Released; v2.1.0 in development**  
