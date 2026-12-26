@@ -280,7 +280,7 @@ ftxui::Element drawSettingsScreen() {
         ftxui::hbox({
             keyHint("d", "Toggle Descriptions"),
             keyHint("c", "Toggle Completed Tasks"),
-            keyHint("t/Enter/Left/Right", "Toggle Theme"),
+            keyHint("t", "Toggle Theme"),
             keyHint("Esc/,", "Return to Dashboard")
         }) | ftxui::center
     }) | ftxui::borderRounded;

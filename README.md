@@ -58,7 +58,7 @@ Through this project, I intend to improve the way I track my tasks, solving a pe
 - **Task Repositioning:** Move tasks within the same priority using `J` and `K`.
 - **Settings Screen:** Press `,` on the dashboard to toggle task descriptions, completed tasks, and the theme.
 - **Completed Tasks Screen:** Press `v` on the dashboard to view completed tasks and mark them incomplete, even when completed tasks are hidden from the dashboard.
-- **Low Contrast Theme:** Switch between the original theme and a softer charcoal and ivory-gray theme. The existing accent colours remain unchanged.
+- **Low Contrast Theme:** Switch between the original theme and a warm charcoal background with soft warm-gray text.
 
 > [!NOTE]  
 > The v2.1.0 features are implemented and planned to ship together in the next release. Settings are stored in the SQLite database and persist across application launches.
@@ -165,7 +165,7 @@ chmod +x scripts/uninstall.sh
 - `,`: Open Settings from the dashboard
 - `d` in Settings: Toggle task descriptions on the dashboard
 - `c` in Settings: Toggle completed tasks on the dashboard
-- `t`, `Enter`, or `Left`/`Right` in Settings: Toggle between high and low contrast themes
+- `t` in Settings: Toggle between high and low contrast themes
 - `v`: Open the completed tasks screen from the dashboard
 - `c` in the completed tasks screen: Mark the selected task incomplete
 - `j`/`k` or `Up`/`Down` in the completed tasks screen: Select a completed task

@@ -181,8 +181,7 @@ bool handleEvent(ftxui::Event event) {
             saveCurrentSettings();
             return true;
         }
-        if (event == ftxui::Event::Character('t') || event == ftxui::Event::ArrowLeft ||
-            event == ftxui::Event::ArrowRight || event == ftxui::Event::Return) {
+        if (event == ftxui::Event::Character('t')) {
             toggleTheme();
             saveCurrentSettings();
             return true;
