@@ -1,8 +1,20 @@
 #include <string>
+#include <algorithm>
+#include <iterator>
+#include <vector>
 #include <ftxui/component/component.hpp>
+#include "settings.h"
 #include "task.h"
 #include "task_manager.h"
 #include "tui_internal.h"
+
+void saveCurrentSettings() {
+    Settings settings;
+    settings.showDescriptions = showTaskDescriptions;
+    settings.showCompletedTasks = showCompletedTasks;
+    settings.lowContrastTheme = lowContrastTheme;
+    saveSettings(settings);
+}
 
 bool handleEvent(ftxui::Event event) {
     if (currentState == ScreenState::DASHBOARD) {
@@ -15,7 +27,8 @@ bool handleEvent(ftxui::Event event) {
             return true;
         }
         if (event == ftxui::Event::Character('e')) {
-            if (cachedTasks.empty() || selectedTaskIndex < 0 || selectedTaskIndex >= cachedTasks.size()) {
+            if (cachedTasks.empty() || selectedTaskIndex < 0 || selectedTaskIndex >= cachedTasks.size() ||
+                !selectedTaskIsVisible()) {
                 return true;
             }
 
@@ -34,19 +47,27 @@ bool handleEvent(ftxui::Event event) {
             return true;
         }
         if (event == ftxui::Event::ArrowDown || event == ftxui::Event::Character('j')) {
-            if (!cachedTasks.empty()) {
-                selectedTaskIndex = (selectedTaskIndex + 1) % cachedTasks.size();
+            const auto taskIndices = dashboardTaskIndices();
+            if (!taskIndices.empty()) {
+                keepSelectedTaskVisible();
+                const auto selected = std::find(taskIndices.begin(), taskIndices.end(), selectedTaskIndex);
+                selectedTaskIndex = taskIndices[(std::distance(taskIndices.begin(), selected) + 1) % taskIndices.size()];
             }
             return true;
         }
         if (event == ftxui::Event::ArrowUp || event == ftxui::Event::Character('k')) {
-            if (!cachedTasks.empty()) {
-                selectedTaskIndex = (selectedTaskIndex + cachedTasks.size() - 1) % cachedTasks.size();
+            const auto taskIndices = dashboardTaskIndices();
+            if (!taskIndices.empty()) {
+                keepSelectedTaskVisible();
+                const auto selected = std::find(taskIndices.begin(), taskIndices.end(), selectedTaskIndex);
+                const auto position = std::distance(taskIndices.begin(), selected);
+                selectedTaskIndex = taskIndices[(position + taskIndices.size() - 1) % taskIndices.size()];
             }
             return true;
         }
         if (event == ftxui::Event::Character('d')) {
-            if (!cachedTasks.empty() && selectedTaskIndex >= 0 && selectedTaskIndex < cachedTasks.size()) {
+            if (!cachedTasks.empty() && selectedTaskIndex >= 0 && selectedTaskIndex < cachedTasks.size() &&
+                selectedTaskIsVisible()) {
                 currentState = ScreenState::CONFIRM_DELETE;
             }
             return true;
@@ -58,7 +79,8 @@ bool handleEvent(ftxui::Event event) {
             return true;
         }
         if (event == ftxui::Event::Character('c')) {
-            if (cachedTasks.empty() || selectedTaskIndex < 0 || selectedTaskIndex >= cachedTasks.size()) {
+            if (cachedTasks.empty() || selectedTaskIndex < 0 || selectedTaskIndex >= cachedTasks.size() ||
+                !selectedTaskIsVisible()) {
                 return true;
             }
 
@@ -66,10 +88,11 @@ bool handleEvent(ftxui::Event event) {
             TaskManager manager;
             manager.toggleCompletionStatus(t);
             refreshTasks();
+            keepSelectedTaskVisible();
             return true;
         }
         if (event == ftxui::Event::Character('J')) {
-            if (selectedTaskIndex >= 0 && selectedTaskIndex + 1 < cachedTasks.size() &&
+            if (selectedTaskIsVisible() && selectedTaskIndex >= 0 && selectedTaskIndex + 1 < cachedTasks.size() &&
                 cachedTasks[selectedTaskIndex + 1].priority == cachedTasks[selectedTaskIndex].priority) {
                 TaskManager manager;
                 manager.swapTaskPositions(cachedTasks[selectedTaskIndex], cachedTasks[selectedTaskIndex + 1]);
@@ -79,7 +102,7 @@ bool handleEvent(ftxui::Event event) {
             return true;
         }
         if (event == ftxui::Event::Character('K')) {
-            if (selectedTaskIndex > 0 && selectedTaskIndex < cachedTasks.size() &&
+            if (selectedTaskIsVisible() && selectedTaskIndex > 0 && selectedTaskIndex < cachedTasks.size() &&
                 cachedTasks[selectedTaskIndex - 1].priority == cachedTasks[selectedTaskIndex].priority) {
                 TaskManager manager;
                 manager.swapTaskPositions(cachedTasks[selectedTaskIndex], cachedTasks[selectedTaskIndex - 1]);
@@ -96,15 +119,72 @@ bool handleEvent(ftxui::Event event) {
             currentState = ScreenState::SETTINGS;
             return true;
         }
+        if (event == ftxui::Event::Character('v')) {
+            const auto taskIndices = completedTaskIndices();
+            selectedCompletedTaskIndex = taskIndices.empty() ? 0 : taskIndices.front();
+            currentState = ScreenState::COMPLETED_TASKS;
+            return true;
+        }
+    }
+    else if (currentState == ScreenState::COMPLETED_TASKS) {
+        if (event == ftxui::Event::Escape || event == ftxui::Event::Character('v')) {
+            currentState = ScreenState::DASHBOARD;
+            return true;
+        }
+        const auto taskIndices = completedTaskIndices();
+        if (event == ftxui::Event::ArrowDown || event == ftxui::Event::Character('j')) {
+            if (!taskIndices.empty()) {
+                const auto selected = std::find(taskIndices.begin(), taskIndices.end(), selectedCompletedTaskIndex);
+                const auto position = selected == taskIndices.end() ? 0 : std::distance(taskIndices.begin(), selected);
+                selectedCompletedTaskIndex = taskIndices[(position + 1) % taskIndices.size()];
+            }
+            return true;
+        }
+        if (event == ftxui::Event::ArrowUp || event == ftxui::Event::Character('k')) {
+            if (!taskIndices.empty()) {
+                const auto selected = std::find(taskIndices.begin(), taskIndices.end(), selectedCompletedTaskIndex);
+                const auto position = selected == taskIndices.end() ? 0 : std::distance(taskIndices.begin(), selected);
+                selectedCompletedTaskIndex = taskIndices[(position + taskIndices.size() - 1) % taskIndices.size()];
+            }
+            return true;
+        }
+        if (event == ftxui::Event::Character('c') && !taskIndices.empty()) {
+            const auto selected = std::find(taskIndices.begin(), taskIndices.end(), selectedCompletedTaskIndex);
+            const auto position = selected == taskIndices.end() ? 0 : std::distance(taskIndices.begin(), selected);
+            selectedCompletedTaskIndex = taskIndices[position];
+            TaskManager manager;
+            manager.toggleCompletionStatus(cachedTasks[selectedCompletedTaskIndex]);
+            refreshTasks();
+            const auto remainingIndices = completedTaskIndices();
+            if (remainingIndices.empty()) {
+                selectedCompletedTaskIndex = 0;
+            } else {
+                const auto nextPosition = std::min(static_cast<std::vector<int>::size_type>(position), remainingIndices.size() - 1);
+                selectedCompletedTaskIndex = remainingIndices[nextPosition];
+            }
+            return true;
+        }
     }
     else if (currentState == ScreenState::SETTINGS) {
         if (event == ftxui::Event::Escape || event == ftxui::Event::Character(',')) {
             currentState = ScreenState::DASHBOARD;
             return true;
         }
+        if (event == ftxui::Event::Character('d')) {
+            showTaskDescriptions = !showTaskDescriptions;
+            saveCurrentSettings();
+            return true;
+        }
+        if (event == ftxui::Event::Character('c')) {
+            showCompletedTasks = !showCompletedTasks;
+            keepSelectedTaskVisible();
+            saveCurrentSettings();
+            return true;
+        }
         if (event == ftxui::Event::Character('t') || event == ftxui::Event::ArrowLeft ||
             event == ftxui::Event::ArrowRight || event == ftxui::Event::Return) {
             toggleTheme();
+            saveCurrentSettings();
             return true;
         }
     }
@@ -122,6 +202,7 @@ bool handleEvent(ftxui::Event event) {
             if (selectedTaskIndex >= cachedTasks.size() && !cachedTasks.empty()) {
                 selectedTaskIndex = cachedTasks.size() - 1;
             }
+            keepSelectedTaskVisible();
             currentState = ScreenState::DASHBOARD;
             return true;
         }

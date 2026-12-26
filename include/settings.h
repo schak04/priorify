@@ -4,6 +4,7 @@
 struct Settings {
     bool showDescriptions = true;
     bool showCompletedTasks = true;
+    bool lowContrastTheme = false;
 };
 
 Settings loadSettings();

@@ -1,4 +1,5 @@
 #include "db.h"
+#include "settings.h"
 #include <algorithm>
 #include <iostream>
 #include <filesystem>
@@ -28,6 +29,30 @@ bool initDB() {
 
     char* errMsg = nullptr;
     rc = sqlite3_exec(db, createTableSQL, nullptr, nullptr, &errMsg);
+    if (rc != SQLITE_OK) {
+        std::cerr << "SQL error: " << errMsg << std::endl;
+        sqlite3_free(errMsg);
+        return false;
+    }
+
+    const char* createSettingsTableSQL = R"(
+        CREATE TABLE IF NOT EXISTS settings (
+            id INTEGER PRIMARY KEY CHECK (id = 1),
+            show_descriptions INTEGER NOT NULL DEFAULT 1,
+            show_completed_tasks INTEGER NOT NULL DEFAULT 1,
+            low_contrast_theme INTEGER NOT NULL DEFAULT 0
+        );
+    )";
+    errMsg = nullptr;
+    rc = sqlite3_exec(db, createSettingsTableSQL, nullptr, nullptr, &errMsg);
+    if (rc != SQLITE_OK) {
+        std::cerr << "SQL error: " << errMsg << std::endl;
+        sqlite3_free(errMsg);
+        return false;
+    }
+
+    errMsg = nullptr;
+    rc = sqlite3_exec(db, "INSERT OR IGNORE INTO settings (id) VALUES (1);", nullptr, nullptr, &errMsg);
     if (rc != SQLITE_OK) {
         std::cerr << "SQL error: " << errMsg << std::endl;
         sqlite3_free(errMsg);
@@ -263,6 +288,43 @@ bool clearAllTasksFromDB() {
         return false;
     }
     return true;
+}
+
+Settings loadSettings() {
+    Settings settings;
+    const char* sql = "SELECT show_descriptions, show_completed_tasks, low_contrast_theme FROM settings WHERE id = 1;";
+    sqlite3_stmt* stmt;
+    if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK) {
+        std::cerr << "Failed to load settings: " << sqlite3_errmsg(db) << std::endl;
+        return settings;
+    }
+    if (sqlite3_step(stmt) == SQLITE_ROW) {
+        settings.showDescriptions = sqlite3_column_int(stmt, 0) != 0;
+        settings.showCompletedTasks = sqlite3_column_int(stmt, 1) != 0;
+        settings.lowContrastTheme = sqlite3_column_int(stmt, 2) != 0;
+    }
+    sqlite3_finalize(stmt);
+    return settings;
+}
+
+void saveSettings(const Settings& settings) {
+    const char* sql = R"(
+        UPDATE settings
+        SET show_descriptions = ?, show_completed_tasks = ?, low_contrast_theme = ?
+        WHERE id = 1;
+    )";
+    sqlite3_stmt* stmt;
+    if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK) {
+        std::cerr << "Failed to prepare settings update: " << sqlite3_errmsg(db) << std::endl;
+        return;
+    }
+    sqlite3_bind_int(stmt, 1, settings.showDescriptions ? 1 : 0);
+    sqlite3_bind_int(stmt, 2, settings.showCompletedTasks ? 1 : 0);
+    sqlite3_bind_int(stmt, 3, settings.lowContrastTheme ? 1 : 0);
+    if (sqlite3_step(stmt) != SQLITE_DONE) {
+        std::cerr << "Failed to save settings: " << sqlite3_errmsg(db) << std::endl;
+    }
+    sqlite3_finalize(stmt);
 }
 
 void closeDB() {

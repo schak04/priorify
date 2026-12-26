@@ -13,18 +13,25 @@ ftxui::Element drawLogo() {
 
 ftxui::Element drawDashboard() {
     ftxui::Elements taskElements;
+    const auto taskIndices = dashboardTaskIndices();
 
-    if (cachedTasks.empty()) {
-        taskElements.push_back(ftxui::text("No tasks found. Press 'a' to add one!") | ftxui::center | ftxui::dim);
+    if (taskIndices.empty()) {
+        const std::string message = cachedTasks.empty()
+            ? "No tasks found. Press 'a' to add one!"
+            : "No tasks to show. Change the settings to see completed tasks.";
+        taskElements.push_back(ftxui::text(message) | ftxui::center | ftxui::dim);
     } else {
-        for (int i = 0; i < cachedTasks.size(); i++) {
+        for (int i : taskIndices) {
             const auto& task = cachedTasks[i];
             ftxui::Color priorityColor = COL_GRAY; // priority 0
             if (task.priority == 1) priorityColor = COL_RED;
             else if (task.priority == 2) priorityColor = COL_YELLOW;
             else if (task.priority == 3) priorityColor = COL_GREEN;
 
-            std::string taskNameDescDisplay = (task.taskDesc != "") ? (" "+task.taskName+" ("+task.taskDesc+")") : (" " + task.taskName);
+            std::string taskNameDescDisplay = " " + task.taskName;
+            if (showTaskDescriptions && !task.taskDesc.empty()) {
+                taskNameDescDisplay += " (" + task.taskDesc + ")";
+            }
             auto element = ftxui::hbox({
                 ftxui::text("  ") | ftxui::color(priorityColor) | ftxui::bgcolor(priorityColor), // priority colour tag
                 ftxui::paragraph(taskNameDescDisplay) | ftxui::bold | ftxui::flex,
@@ -54,6 +61,7 @@ ftxui::Element drawDashboard() {
             keyHint("D", "Clear all"),
             keyHint("c", "Toggle completion status"),
             keyHint("J/K", "Move within priority"),
+            keyHint("v", "Completed"),
             keyHint("q/Esc", "Quit"),
             ftxui::filler(),
             keyHint(",", "Settings"),
@@ -256,14 +264,65 @@ ftxui::Element drawSettingsScreen() {
         ftxui::separator(),
         ftxui::filler(),
         ftxui::hbox({
+            ftxui::text("Show task descriptions on dashboard: ") | ftxui::bold,
+            ftxui::text(showTaskDescriptions ? "On" : "Off") | ftxui::color(COL_CYAN)
+        }) | ftxui::center,
+        ftxui::hbox({
+            ftxui::text("Show completed tasks: ") | ftxui::bold,
+            ftxui::text(showCompletedTasks ? "On" : "Off") | ftxui::color(COL_CYAN)
+        }) | ftxui::center,
+        ftxui::hbox({
             ftxui::text("Theme: ") | ftxui::bold,
             ftxui::text(lowContrastTheme ? "Low contrast" : "High contrast") | ftxui::color(COL_CYAN)
         }) | ftxui::center,
         ftxui::filler(),
         ftxui::separator(),
         ftxui::hbox({
+            keyHint("d", "Toggle Descriptions"),
+            keyHint("c", "Toggle Completed Tasks"),
             keyHint("t/Enter/Left/Right", "Toggle Theme"),
             keyHint("Esc/,", "Return to Dashboard")
+        }) | ftxui::center
+    }) | ftxui::borderRounded;
+}
+
+ftxui::Element drawCompletedTasksScreen() {
+    ftxui::Elements taskElements;
+    const auto taskIndices = completedTaskIndices();
+
+    if (taskIndices.empty()) {
+        taskElements.push_back(ftxui::text("No completed tasks.") | ftxui::center | ftxui::dim);
+    } else {
+        for (int i : taskIndices) {
+            const auto& task = cachedTasks[i];
+            std::string taskNameAndDescription = " " + task.taskName;
+            if (!task.taskDesc.empty()) {
+                taskNameAndDescription += " (" + task.taskDesc + ")";
+            }
+            auto element = ftxui::hbox({
+                ftxui::paragraph(taskNameAndDescription) | ftxui::bold | ftxui::flex,
+                ftxui::filler(),
+                ftxui::text(" " + task.date + " ") | ftxui::color(COL_CYAN),
+                ftxui::text("[DONE]") | ftxui::color(COL_GREEN)
+            });
+
+            if (selectedCompletedTaskIndex == i) {
+                element = element | ftxui::focus | ftxui::inverted;
+            }
+
+            taskElements.push_back(element | ftxui::borderRounded);
+        }
+    }
+
+    return ftxui::vbox({
+        ftxui::text("COMPLETED TASKS") | ftxui::bold | ftxui::center,
+        ftxui::separator(),
+        ftxui::vbox(std::move(taskElements)) | ftxui::vscroll_indicator | ftxui::frame | ftxui::flex,
+        ftxui::separator(),
+        ftxui::hbox({
+            keyHint("c", "Mark Incomplete"),
+            keyHint("j/k/Arrows", "Select Task"),
+            keyHint("Esc/v", "Return to Dashboard")
         }) | ftxui::center
     }) | ftxui::borderRounded;
 }
@@ -286,6 +345,8 @@ ftxui::Element makeTUI() {
         screen = drawAboutScreen();
     } else if (currentState == ScreenState::SETTINGS) {
         screen = drawSettingsScreen();
+    } else if (currentState == ScreenState::COMPLETED_TASKS) {
+        screen = drawCompletedTasksScreen();
     } else {
         screen = ftxui::text("How'd you even get here?") | ftxui::center;
     }

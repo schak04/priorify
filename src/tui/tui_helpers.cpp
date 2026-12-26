@@ -1,5 +1,6 @@
 #include <string>
 #include <cctype>
+#include <algorithm>
 #include <vector>
 #include <chrono>
 #include <ftxui/component/component.hpp>
@@ -24,6 +25,9 @@ ftxui::Color COL_BLACK   = ftxui::Color::RGB(30, 30, 30);
 ftxui::Color COL_WHITE   = ftxui::Color::RGB(255, 255, 255);
 ftxui::Color COL_BACKGROUND = ftxui::Color::RGB(0, 0, 0);
 bool lowContrastTheme = false;
+bool showTaskDescriptions = true;
+bool showCompletedTasks = true;
+int selectedCompletedTaskIndex = 0;
 
 void toggleTheme() {
     lowContrastTheme = !lowContrastTheme;
@@ -71,6 +75,40 @@ void refreshTasks() {
 }
 
 int selectedTaskIndex = 0;
+
+std::vector<int> dashboardTaskIndices() {
+    std::vector<int> indices;
+    for (int i = 0; i < cachedTasks.size(); i++) {
+        if (showCompletedTasks || !cachedTasks[i].completed) {
+            indices.push_back(i);
+        }
+    }
+    return indices;
+}
+
+std::vector<int> completedTaskIndices() {
+    std::vector<int> indices;
+    for (int i = 0; i < cachedTasks.size(); i++) {
+        if (cachedTasks[i].completed) {
+            indices.push_back(i);
+        }
+    }
+    return indices;
+}
+
+bool selectedTaskIsVisible() {
+    const auto indices = dashboardTaskIndices();
+    return std::find(indices.begin(), indices.end(), selectedTaskIndex) != indices.end();
+}
+
+void keepSelectedTaskVisible() {
+    const auto indices = dashboardTaskIndices();
+    if (indices.empty()) {
+        selectedTaskIndex = 0;
+    } else if (std::find(indices.begin(), indices.end(), selectedTaskIndex) == indices.end()) {
+        selectedTaskIndex = indices.front();
+    }
+}
 
 Field activeField = Field::Name;
 
@@ -127,6 +165,7 @@ void resetBuffnFieldnState() {
     selectedPriorityIndex = 3;
     activeField = Field::Name;
     currentState = ScreenState::DASHBOARD;
+    keepSelectedTaskVisible();
 }
 
 bool handleTypingAndSelection(ftxui::Event& event) {

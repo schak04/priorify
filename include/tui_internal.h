@@ -16,6 +16,9 @@ extern ftxui::Color COL_BLACK;
 extern ftxui::Color COL_WHITE;
 extern ftxui::Color COL_BACKGROUND;
 extern bool lowContrastTheme;
+extern bool showTaskDescriptions;
+extern bool showCompletedTasks;
+extern int selectedCompletedTaskIndex;
 
 extern ftxui::ScreenInteractive priorify;
 
@@ -27,7 +30,8 @@ enum class ScreenState {
     EDIT_TASK,
     CALENDAR_PICKER,
     ABOUT,
-    SETTINGS
+    SETTINGS,
+    COMPLETED_TASKS
 };
 
 extern ScreenState currentState;
@@ -70,3 +74,7 @@ int getStartingWeekday(int year, unsigned month);
 ftxui::Element makeTUI();
 bool handleEvent(ftxui::Event event);
 void toggleTheme();
+std::vector<int> dashboardTaskIndices();
+bool selectedTaskIsVisible();
+void keepSelectedTaskVisible();
+std::vector<int> completedTaskIndices();
