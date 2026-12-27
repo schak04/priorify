@@ -12,6 +12,7 @@ void runTUI() {
         toggleTheme();
     }
     refreshTasks();
+    keepSelectedTaskVisible();
     auto display = ftxui::Renderer(makeTUI);
     display = ftxui::CatchEvent(display, handleEvent);
 
