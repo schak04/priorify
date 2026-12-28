@@ -37,7 +37,7 @@ Through this project, I intend to improve the way I track my tasks, solving a pe
 - Modern TUI
 - **Vim-like Navigation:** `h`/`j`/`k`/`l`
 - Custom pill toggles for selecting task status and priority.
-- **Task Management:** Add, update, complete, and delete (and clear all) tasks instantly.
+- **Task Management:** Add, update, complete, and delete tasks instantly.
 - **Calendar Picker:** For date selection (due date) while adding/editing a task.
 - **Visual Feedback:** Colour-coded priority bars and active-state highlights.
 - **Persistent Storage:** SQLite database safely stores all task data.
@@ -145,7 +145,8 @@ chmod +x scripts/uninstall.sh
 - `a`: Add a new task
 - `e`: Edit selected task
 - `d`: Delete selected task (requires confirmation)
-- `D`: Clear all tasks (requires confirmation)
+- `D` in Settings: Open the Danger Zone
+- `D` in the Danger Zone: Delete all tasks (requires the exact confirmation phrase and a final confirmation)
 - `c`: Toggle completion status
 - `j`/`k` or `Up`/`Down`: Navigate lists and form fields
 - `h`/`l` or `Left`/`Right`: Cycle through radio options or should I say... pills (Status/Priority)
@@ -162,7 +163,7 @@ chmod +x scripts/uninstall.sh
 - `q`/`Esc`: Quit the app when in the dashboard
 - `?`: Open the About screen
 - `Spacebar` (when on the Due Date field in the **add/edit-task** screens): Open the calendar picker
-- `Esc`: Return to the dashboard when inside the **add/edit-task screens** or **delete/clear-all confirmation screens**
+- `Esc`: Return to the dashboard when inside the **add/edit-task screens** or **delete task confirmation screens**
 
 > [!NOTE]  
 > The app is not available for Windows yet.  

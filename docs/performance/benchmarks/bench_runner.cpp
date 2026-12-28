@@ -259,7 +259,7 @@ void benchmark_optimisation_2(std::ostream& out) {
         {"a", "Add"},
         {"e", "Edit"},
         {"d", "Delete"},
-        {"D", "Clear all"},
+        {"D", "Delete all tasks"},
         {"c", "Toggle completion status"},
         {"J/K", "Move within priority"},
         {"q/Esc", "Quit"},

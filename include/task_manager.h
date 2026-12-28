@@ -12,7 +12,7 @@ public:
     void toggleCompletionStatus(const Task& t);
     void swapTaskPositions(const Task& a, const Task& b);
     void removeTask(const Task& t);
-    void clearAllTasks();
+    void deleteAllTasks();
     std::vector<Task> getTasks();
 };
 

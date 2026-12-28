@@ -26,8 +26,8 @@ void TaskManager::removeTask(const Task& t) {
     deleteTaskFromDB(t);
 }
 
-void TaskManager::clearAllTasks() {
-    if (clearAllTasksFromDB()) {
+void TaskManager::deleteAllTasks() {
+    if (deleteAllTasksFromDB()) {
         std::cout << "All tasks cleared successfully.\n";
     }
 }

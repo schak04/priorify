@@ -279,7 +279,7 @@ bool deleteTaskFromDB(const Task& t) {
     return true;
 }
 
-bool clearAllTasksFromDB() {
+bool deleteAllTasksFromDB() {
     const char* sql = "DELETE FROM tasks;";
     char* errMsg = nullptr;
     if (sqlite3_exec(db, sql, nullptr, nullptr, &errMsg) != SQLITE_OK) {

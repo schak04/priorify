@@ -54,7 +54,6 @@ ftxui::Element drawDashboard() {
         keyHint("a", "Add"),
         keyHint("e", "Edit"),
         keyHint("d", "Delete"),
-        keyHint("D", "Clear all"),
         keyHint("c", showCompletedTasks ? "Toggle completion status" : "Mark Complete")
     };
     if (!showCompletedTasks) {
@@ -160,7 +159,7 @@ ftxui::Element drawConfirmDelete() {
     }) | ftxui::borderRounded | ftxui::center;
 }
 
-ftxui::Element drawConfirmClearAll() {
+ftxui::Element drawConfirmDeleteAllTasks() {
     return ftxui::vbox({
         ftxui::text(" !!! DANGER ZONE !!! ") | ftxui::bold | ftxui::center | ftxui::color(COL_RED),
         ftxui::separator(),
@@ -286,7 +285,40 @@ ftxui::Element drawSettingsScreen() {
             keyHint("d", "Toggle Descriptions"),
             keyHint("c", "Toggle Completed Tasks"),
             keyHint("t", "Toggle Theme"),
+            keyHint("D", "Open Danger Zone"),
             keyHint("Esc/,", "Return to Dashboard")
+        }) | ftxui::center
+    }) | ftxui::borderRounded;
+}
+
+ftxui::Element drawDangerZoneScreen() {
+    return ftxui::vbox({
+        ftxui::text("DANGER ZONE") | ftxui::center | ftxui::dim,
+        ftxui::separator(),
+        ftxui::filler(),
+        ftxui::text("Delete all tasks") | ftxui::center | ftxui::color(COL_RED),
+        ftxui::filler(),
+        ftxui::separator(),
+        ftxui::hbox({
+            keyHint("D", "Delete all tasks"),
+            keyHint("Esc/,", "Return to Settings")
+        }) | ftxui::center
+    }) | ftxui::borderRounded;
+}
+
+ftxui::Element drawDeleteAllTasksPhraseScreen() {
+    return ftxui::vbox({
+        ftxui::text("CONFIRM DELETE ALL TASKS") | ftxui::center,
+        ftxui::separator(),
+        ftxui::filler(),
+        ftxui::paragraph("Type this exact phrase and then press Enter, if you really want them all gone. If not, press Esc to go back:"),
+        ftxui::paragraph(deleteAllTasksConfirmationPhrase) | ftxui::color(COL_YELLOW),
+        ftxui::text(deleteAllTasksConfirmationInput) | ftxui::inverted,
+        ftxui::filler(),
+        ftxui::separator(),
+        ftxui::hbox({
+            keyHint("Enter", "Continue"),
+            keyHint("Esc", "Cancel")
         }) | ftxui::center
     }) | ftxui::borderRounded;
 }
@@ -342,14 +374,18 @@ ftxui::Element makeTUI() {
         screen = drawTaskDetailsForm("EDIT TASK");
     } else if (currentState == ScreenState::CONFIRM_DELETE) {
         screen = drawConfirmDelete();
-    } else if (currentState == ScreenState::CONFIRM_CLEAR_ALL) {
-        screen = drawConfirmClearAll();
+    } else if (currentState == ScreenState::CONFIRM_DELETE_ALL_TASKS) {
+        screen = drawConfirmDeleteAllTasks();
+    } else if (currentState == ScreenState::DELETE_ALL_TASKS_PHRASE) {
+        screen = drawDeleteAllTasksPhraseScreen();
     } else if (currentState == ScreenState::CALENDAR_PICKER) {
         screen = drawCalendarPicker();
     } else if (currentState == ScreenState::ABOUT) {
         screen = drawAboutScreen();
     } else if (currentState == ScreenState::SETTINGS) {
         screen = drawSettingsScreen();
+    } else if (currentState == ScreenState::DANGER_ZONE) {
+        screen = drawDangerZoneScreen();
     } else if (currentState == ScreenState::COMPLETED_TASKS) {
         screen = drawCompletedTasksScreen();
     } else {

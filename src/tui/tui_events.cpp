@@ -72,12 +72,6 @@ bool handleEvent(ftxui::Event event) {
             }
             return true;
         }
-        if (event == ftxui::Event::Character('D')) {
-            if (!cachedTasks.empty()) {
-                currentState = ScreenState::CONFIRM_CLEAR_ALL;
-            }
-            return true;
-        }
         if (event == ftxui::Event::Character('c')) {
             if (cachedTasks.empty() || selectedTaskIndex < 0 || selectedTaskIndex >= cachedTasks.size() ||
                 !selectedTaskIsVisible()) {
@@ -189,6 +183,44 @@ bool handleEvent(ftxui::Event event) {
             saveCurrentSettings();
             return true;
         }
+        if (event == ftxui::Event::Character('D')) {
+            currentState = ScreenState::DANGER_ZONE;
+            return true;
+        }
+    }
+    else if (currentState == ScreenState::DANGER_ZONE) {
+        if (event == ftxui::Event::Escape || event == ftxui::Event::Character(',')) {
+            currentState = ScreenState::SETTINGS;
+            return true;
+        }
+        if (event == ftxui::Event::Character('D')) {
+            deleteAllTasksConfirmationInput.clear();
+            currentState = ScreenState::DELETE_ALL_TASKS_PHRASE;
+            return true;
+        }
+    }
+    else if (currentState == ScreenState::DELETE_ALL_TASKS_PHRASE) {
+        if (event == ftxui::Event::Escape) {
+            deleteAllTasksConfirmationInput.clear();
+            currentState = ScreenState::DANGER_ZONE;
+            return true;
+        }
+        if (event == ftxui::Event::Backspace) {
+            if (!deleteAllTasksConfirmationInput.empty()) {
+                deleteAllTasksConfirmationInput.pop_back();
+            }
+            return true;
+        }
+        if (event == ftxui::Event::Return) {
+            if (deleteAllTasksConfirmationInput == deleteAllTasksConfirmationPhrase) {
+                currentState = ScreenState::CONFIRM_DELETE_ALL_TASKS;
+            }
+            return true;
+        }
+        if (event.is_character() && deleteAllTasksConfirmationInput.size() < deleteAllTasksConfirmationPhrase.size()) {
+            deleteAllTasksConfirmationInput += event.character();
+            return true;
+        }
     }
     else if (currentState == ScreenState::ABOUT) {
         if (event == ftxui::Event::Escape || event == ftxui::Event::Character('q') || event == ftxui::Event::Character('?')) {
@@ -213,17 +245,17 @@ bool handleEvent(ftxui::Event event) {
             return true;
         }
     }
-    else if (currentState == ScreenState::CONFIRM_CLEAR_ALL) {
+    else if (currentState == ScreenState::CONFIRM_DELETE_ALL_TASKS) {
         if (event == ftxui::Event::Character('y')) {
             TaskManager manager;
-            manager.clearAllTasks();
+            manager.deleteAllTasks();
             refreshTasks();
             selectedTaskIndex = 0;
             currentState = ScreenState::DASHBOARD;
             return true;
         }
         if (event == ftxui::Event::Character('n') || event == ftxui::Event::Escape) {
-            currentState = ScreenState::DASHBOARD;
+            currentState = ScreenState::DANGER_ZONE;
             return true;
         }
     }

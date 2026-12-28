@@ -18,7 +18,7 @@ bool updateTaskInDB(const Task& original, const Task& updated);
 bool toggleCompletionStatusInDB(const Task& t);
 bool swapTaskPositionsInDB(const Task& a, const Task& b);
 bool deleteTaskFromDB(const Task& t);
-bool clearAllTasksFromDB();
+bool deleteAllTasksFromDB();
 void closeDB();
 
 #endif

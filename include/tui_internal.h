@@ -26,11 +26,13 @@ enum class ScreenState {
     DASHBOARD,
     ADD_TASK,
     CONFIRM_DELETE,
-    CONFIRM_CLEAR_ALL,
+    CONFIRM_DELETE_ALL_TASKS,
+    DELETE_ALL_TASKS_PHRASE,
     EDIT_TASK,
     CALENDAR_PICKER,
     ABOUT,
     SETTINGS,
+    DANGER_ZONE,
     COMPLETED_TASKS
 };
 
@@ -39,6 +41,8 @@ extern ScreenState previousState;
 extern std::string taskNameBuffer;
 extern std::string taskDescBuffer;
 extern std::string dateBuffer;
+extern std::string deleteAllTasksConfirmationInput;
+extern const std::string deleteAllTasksConfirmationPhrase;
 extern const std::vector<std::string> statusOptions;
 extern int selectedStatusIndex;
 extern const std::vector<std::string> priorityOptions;

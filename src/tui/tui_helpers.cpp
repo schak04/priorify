@@ -55,6 +55,8 @@ ScreenState previousState = ScreenState::DASHBOARD;
 std::string taskNameBuffer = "";
 std::string taskDescBuffer = "";
 std::string dateBuffer = "";
+std::string deleteAllTasksConfirmationInput = "";
+const std::string deleteAllTasksConfirmationPhrase = "Yes, NUKE all of it. I am aware of what I am doing right now. I really want all of the current tasks gone.";
 // status and priority states
 extern const std::vector<std::string> statusOptions = {"TODO", "DONE"};
 int selectedStatusIndex = 0;
