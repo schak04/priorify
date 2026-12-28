@@ -3,7 +3,7 @@
 
 struct Settings {
     bool showDescriptions = true;
-    bool showCompletedTasks = true;
+    bool showCompletedTasks = false;
     bool lowContrastTheme = false;
 };
 

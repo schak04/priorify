@@ -13,6 +13,7 @@ ftxui::Element drawLogo() {
 
 ftxui::Element drawDashboard() {
     ftxui::Elements taskElements;
+    ftxui::Elements keyHints;
     const auto taskIndices = dashboardTaskIndices();
 
     if (taskIndices.empty()) {
@@ -49,25 +50,29 @@ ftxui::Element drawDashboard() {
         }
     }
 
+    keyHints = {
+        keyHint("a", "Add"),
+        keyHint("e", "Edit"),
+        keyHint("d", "Delete"),
+        keyHint("D", "Clear all"),
+        keyHint("c", showCompletedTasks ? "Toggle completion status" : "Mark Complete")
+    };
+    if (!showCompletedTasks) {
+        keyHints.push_back(keyHint("v", "View Completed Tasks"));
+    }
+    keyHints.push_back(keyHint("J/K", "Reposition within priority"));
+    keyHints.push_back(keyHint("q/Esc", "Quit"));
+    keyHints.push_back(ftxui::filler());
+    keyHints.push_back(keyHint(",", "Settings"));
+    keyHints.push_back(keyHint("?", "About"));
+    keyHints.push_back(ftxui::text("v2.0.0 ") | ftxui::color(COL_CYAN) | ftxui::bold);
+
     return ftxui::vbox({
         drawLogo(),
         ftxui::separator(),
         ftxui::vbox(std::move(taskElements)) | ftxui::vscroll_indicator | ftxui::frame | ftxui::flex,
         ftxui::separator(),
-        ftxui::hbox({
-            keyHint("a", "Add"),
-            keyHint("e", "Edit"),
-            keyHint("d", "Delete"),
-            keyHint("D", "Clear all"),
-            keyHint("c", "Toggle completion status"),
-            keyHint("J/K", "Move within priority"),
-            keyHint("v", "Completed"),
-            keyHint("q/Esc", "Quit"),
-            ftxui::filler(),
-            keyHint(",", "Settings"),
-            keyHint("?", "About"),
-            ftxui::text("v2.0.0 ") | ftxui::color(COL_CYAN) | ftxui::bold
-        })
+        ftxui::hbox(std::move(keyHints))
     }) | ftxui::borderRounded;
 }
 

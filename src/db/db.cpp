@@ -39,7 +39,7 @@ bool initDB() {
         CREATE TABLE IF NOT EXISTS settings (
             id INTEGER PRIMARY KEY CHECK (id = 1),
             show_descriptions INTEGER NOT NULL DEFAULT 1,
-            show_completed_tasks INTEGER NOT NULL DEFAULT 1,
+            show_completed_tasks INTEGER NOT NULL DEFAULT 0,
             low_contrast_theme INTEGER NOT NULL DEFAULT 0
         );
     )";

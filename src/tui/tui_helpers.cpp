@@ -26,7 +26,7 @@ ftxui::Color COL_WHITE   = ftxui::Color::RGB(255, 255, 255);
 ftxui::Color COL_BACKGROUND = ftxui::Color::RGB(0, 0, 0);
 bool lowContrastTheme = false;
 bool showTaskDescriptions = true;
-bool showCompletedTasks = true;
+bool showCompletedTasks = false;
 int selectedCompletedTaskIndex = 0;
 
 void toggleTheme() {

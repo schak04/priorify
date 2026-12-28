@@ -120,6 +120,9 @@ bool handleEvent(ftxui::Event event) {
             return true;
         }
         if (event == ftxui::Event::Character('v')) {
+            if (showCompletedTasks) {
+                return true;
+            }
             const auto taskIndices = completedTaskIndices();
             selectedCompletedTaskIndex = taskIndices.empty() ? 0 : taskIndices.front();
             currentState = ScreenState::COMPLETED_TASKS;
