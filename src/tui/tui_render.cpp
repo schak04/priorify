@@ -64,7 +64,7 @@ ftxui::Element drawDashboard() {
     keyHints.push_back(ftxui::filler());
     keyHints.push_back(keyHint(",", "Settings"));
     keyHints.push_back(keyHint("?", "About"));
-    keyHints.push_back(ftxui::text("v2.0.0 ") | ftxui::color(COL_CYAN) | ftxui::bold);
+    keyHints.push_back(ftxui::text("v2.1.0 ") | ftxui::color(COL_CYAN) | ftxui::bold);
 
     return ftxui::vbox({
         drawLogo(),
